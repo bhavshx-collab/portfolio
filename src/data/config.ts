@@ -150,8 +150,12 @@ export interface Project {
   subtitle: string;
   description: string;
   longDescription: string;
-  problem: string;
+  problem?: string;
   features: string[];
+  contributions?: string[];
+  projectType?: string;
+  role?: string;
+  thumbnailUrl?: string;
   stack: string[];
   category: ProjectCategory[];
   status: ProjectStatus;
@@ -167,6 +171,51 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    id: "scholarflow-ai",
+    title: "ScholarFlow AI",
+    subtitle: "AI-Powered Student Feedback & Support Platform",
+    projectType: "Team Project",
+    role: "Backend Developer",
+    thumbnailUrl: "/projects/scholarflow-ai.png",
+    description:
+      "Full-stack student feedback management platform centralising campus concerns and leveraging Google Gemini AI for sentiment analysis and administrative insights.",
+    longDescription:
+      "ScholarFlow AI is a full-stack student feedback management platform that centralises campus concerns and leverages Google Gemini AI to analyse sentiment, identify recurring issues and generate actionable insights for college administrators.",
+    features: [
+      "Dedicated student and administrator dashboards.",
+      "AI-powered sentiment analysis and feedback summarisation.",
+      "Anonymous feedback with identity protection.",
+      "Role-based authentication and access control.",
+      "Feedback resolution and status tracking.",
+      "Secure API architecture.",
+    ],
+    contributions: [
+      "Backend architecture and database schema analysis.",
+      "Authentication, RBAC and security documentation.",
+      "Anonymous feedback privacy workflow documentation.",
+      "API endpoint and payload validation documentation.",
+      "GitHub collaboration through a successfully merged pull request.",
+    ],
+    stack: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Firebase Auth",
+      "Google Gemini API",
+    ],
+    category: ["fullstack", "backend", "ai-ml", "web"],
+    status: "complete",
+    githubUrl: "https://github.com/abhilashsharma515-create/Student-support-Feedback",
+    liveUrl: "https://supportfeedback.vercel.app",
+    coverColor: "#6C8CFF",
+    accentColor: "#7EE0B8",
+    year: "2026",
+  },
   {
     id: "approval-workflow",
     title: "Approval Workflow",

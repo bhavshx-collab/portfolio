@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, GitBranch, ArrowUpRight, X, ChevronRight, Beaker, CheckCircle, Clock } from 'lucide-react';
+import { ExternalLink, GitBranch, ArrowUpRight, X, ChevronRight, Beaker, CheckCircle, Clock, Users } from 'lucide-react';
 import { projects, type Project, type ProjectCategory } from '../data/config';
 import './Projects.css';
 
@@ -57,14 +57,25 @@ function TiltProjectCard({ project, index, onSelect }: TiltCardProps) {
 
       <div className="project-card__body">
         <div className="project-card__meta">
-          <span className={`project-card__status project-card__status--${status.color}`}>
-            {status.icon}{status.label}
-          </span>
+          <div className="project-card__badges">
+            <span className={`project-card__status project-card__status--${status.color}`}>
+              {status.icon}{status.label}
+            </span>
+            {project.projectType && (
+              <span className="project-card__team-badge">
+                <Users size={11} />
+                {project.projectType}
+              </span>
+            )}
+          </div>
           <span className="project-card__year font-mono">{project.year}</span>
         </div>
 
         <h3 className="project-card__title">{project.title}</h3>
         <p className="project-card__subtitle">{project.subtitle}</p>
+        {project.role && (
+          <p className="project-card__role font-mono">Role: {project.role}</p>
+        )}
         <p className="project-card__desc">{project.description}</p>
 
         <div className="project-card__stack">
@@ -94,6 +105,7 @@ function TiltProjectCard({ project, index, onSelect }: TiltCardProps) {
               rel="noopener noreferrer"
               className="project-card__icon-link"
               aria-label={`${project.title} GitHub repository`}
+              title="GitHub Repository"
               onClick={(e) => e.stopPropagation()}
             >
               <GitBranch size={16} />
@@ -106,6 +118,7 @@ function TiltProjectCard({ project, index, onSelect }: TiltCardProps) {
               rel="noopener noreferrer"
               className="project-card__icon-link"
               aria-label={`${project.title} live demo`}
+              title="Live Demo"
               onClick={(e) => e.stopPropagation()}
             >
               <ExternalLink size={16} />
@@ -133,7 +146,7 @@ const statusConfig = {
   experimental: { label: 'Experimental', icon: <Beaker size={12} />, color: 'amber' },
 };
 
-// Abstract project cover with gradient mesh
+// Abstract project cover with gradient mesh or actual screenshot thumbnail
 function ProjectCover({ project }: { project: Project }) {
   return (
     <div
@@ -141,8 +154,22 @@ function ProjectCover({ project }: { project: Project }) {
       style={{ '--project-color': project.coverColor, '--project-accent': project.accentColor } as React.CSSProperties}
       aria-hidden="true"
     >
-      <div className="project-card__cover-mesh" />
-      <div className="project-card__cover-grid" />
+      {project.thumbnailUrl ? (
+        <>
+          <img
+            src={project.thumbnailUrl}
+            alt={`${project.title} preview`}
+            className="project-card__cover-img"
+            loading="lazy"
+          />
+          <div className="project-card__cover-scrim" />
+        </>
+      ) : (
+        <>
+          <div className="project-card__cover-mesh" />
+          <div className="project-card__cover-grid" />
+        </>
+      )}
       <div className="project-card__cover-label font-mono">
         {project.stack.slice(0, 3).join(' · ')}
       </div>
@@ -185,6 +212,17 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 {status.icon}
                 {status.label}
               </div>
+              {project.projectType && (
+                <div className="project-modal__team-badge">
+                  <Users size={11} />
+                  {project.projectType}
+                </div>
+              )}
+              {project.role && (
+                <div className="project-modal__role-badge font-mono">
+                  Role: {project.role}
+                </div>
+              )}
             </div>
             <h2 className="project-modal__title">{project.title}</h2>
             <p className="project-modal__subtitle">{project.subtitle}</p>
@@ -197,10 +235,12 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         {/* Modal body */}
         <div className="project-modal__body">
           {/* Problem statement */}
-          <div className="project-modal__section">
-            <h3 className="project-modal__section-title font-mono">THE PROBLEM</h3>
-            <p className="project-modal__text">{project.problem}</p>
-          </div>
+          {project.problem && (
+            <div className="project-modal__section">
+              <h3 className="project-modal__section-title font-mono">THE PROBLEM</h3>
+              <p className="project-modal__text">{project.problem}</p>
+            </div>
+          )}
 
           {/* Description */}
           <div className="project-modal__section">
@@ -208,9 +248,28 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             <p className="project-modal__text">{project.longDescription}</p>
           </div>
 
+          {/* Personal Contributions (clearly distinguished from team features) */}
+          {project.contributions && project.contributions.length > 0 && (
+            <div className="project-modal__section project-modal__contributions">
+              <h3 className="project-modal__section-title font-mono">
+                MY CONTRIBUTIONS{project.role ? ` · ${project.role.toUpperCase()}` : ''}
+              </h3>
+              <ul className="project-modal__features">
+                {project.contributions.map((item, i) => (
+                  <li key={i}>
+                    <ChevronRight size={13} style={{ color: 'var(--accent-green)' }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Features */}
           <div className="project-modal__section">
-            <h3 className="project-modal__section-title font-mono">KEY FEATURES</h3>
+            <h3 className="project-modal__section-title font-mono">
+              {project.projectType ? 'KEY FEATURES (TEAM PLATFORM)' : 'KEY FEATURES'}
+            </h3>
             <ul className="project-modal__features">
               {project.features.map((f, i) => (
                 <li key={i}>
