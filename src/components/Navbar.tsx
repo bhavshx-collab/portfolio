@@ -114,9 +114,9 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary navbar__resume-btn"
-              aria-label="Download Resume"
+              aria-label="View Resume"
             >
-              <Download size={14} />
+              <ExternalLink size={14} />
               Resume
             </a>
           </div>
@@ -183,10 +183,10 @@ export default function Navbar() {
               <div className="navbar__drawer-footer">
                 <a
                   href={config.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download={config.resumeFileName}
                   className="btn btn-primary"
                   style={{ width: '100%', justifyContent: 'center' }}
+                  aria-label="Download Resume"
                 >
                   <Download size={14} />
                   Download Resume

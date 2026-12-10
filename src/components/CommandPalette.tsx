@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Code2, User, Briefcase, Mail, Download, BookOpen, Award } from 'lucide-react';
+import { Search, Code2, User, Briefcase, Mail, Download, ExternalLink, BookOpen, Award } from 'lucide-react';
 import { GithubIcon } from './SocialIcons';
 import { config } from '../data/config';
 import './CommandPalette.css';
@@ -40,8 +40,21 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
     { id: 'achievements', label: 'View Achievements', description: 'Credentials & certifications', icon: <Award size={16} />, action: () => scrollTo('achievements'), group: 'Navigate' },
     { id: 'contact', label: 'Contact Me', description: "Let's connect", icon: <Mail size={16} />, action: () => scrollTo('contact'), group: 'Navigate' },
     {
+      id: 'view-resume', label: 'View Resume', icon: <ExternalLink size={16} />,
+      action: () => { onClose(); window.open(config.resumeUrl, '_blank', 'noopener,noreferrer'); },
+      group: 'Actions'
+    },
+    {
       id: 'resume', label: 'Download Resume', icon: <Download size={16} />,
-      action: () => { onClose(); window.open(config.resumeUrl, '_blank'); },
+      action: () => {
+        onClose();
+        const link = document.createElement('a');
+        link.href = config.resumeUrl;
+        link.download = config.resumeFileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      },
       group: 'Actions'
     },
     {

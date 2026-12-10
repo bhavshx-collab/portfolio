@@ -4,13 +4,13 @@
 
 export const config = {
   // Personal Info
-  name: "Bhavesh Kumawat",
+  name: "Bhavesh Kumar",
   firstName: "Bhavesh",
-  lastName: "Kumawat",
+  lastName: "Kumar",
   monogram: "BK",
   tagline: "Engineering ideas. Building intelligent experiences.",
   shortBio:
-    "I'm Bhavesh Kumawat, a Computer Science Engineering student specializing in AI & ML. I build practical software, explore intelligent systems, and turn ideas into working products.",
+    "I'm Bhavesh Kumar, a Computer Science Engineering student specializing in AI & ML. I build practical software, explore intelligent systems, and turn ideas into working products.",
   longBio: `I'm pursuing a B.Tech in Computer Science Engineering with a specialization in Artificial Intelligence & Machine Learning, expected to graduate in 2029. My work lives at the intersection of backend engineering, intelligent systems, and software that actually solves problems.
 
 I'm drawn to the parts of engineering that are hard — designing systems that scale, building AI integrations that genuinely help people, and writing backend logic that holds up under pressure. I enjoy learning through implementation: picking up a new technology means building something with it, not just reading the docs.
@@ -39,7 +39,8 @@ When I'm not coding, I'm usually debugging something I coded — which is basica
   twitter: "",
 
   // Resume
-  resumeUrl: "/resume.pdf",
+  resumeUrl: "/resume/Bhavesh_Kumar_Resume.pdf",
+  resumeFileName: "Bhavesh_Kumar_Resume.pdf",
   resumeVersion: "v2025",
   resumeLastUpdated: "October 2025",
 

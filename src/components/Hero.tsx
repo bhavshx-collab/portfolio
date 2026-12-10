@@ -87,7 +87,7 @@ export default function Hero() {
 
           {/* Supporting text */}
           <motion.p className="hero__subtext" variants={itemVariants}>
-            I'm Bhavesh Kumawat, a Computer Science Engineering student
+            I'm {config.name}, a Computer Science Engineering student
             specializing in AI&nbsp;&amp;&nbsp;ML. I build practical software,
             explore intelligent systems,{' '}and turn ideas into working products.
           </motion.p>
@@ -107,8 +107,7 @@ export default function Hero() {
 
             <motion.a
               href={config.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              download={config.resumeFileName}
               className="btn btn-ghost hero__cta-secondary"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
