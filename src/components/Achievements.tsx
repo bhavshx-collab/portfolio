@@ -1,159 +1,87 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, ExternalLink, Award, BookMarked, Rocket } from 'lucide-react';
-import { achievements, type Achievement } from '../data/config';
+import { ArrowUpRight } from 'lucide-react';
+import { achievements } from '../data/config';
 import './Achievements.css';
 
-const typeIcons: Record<Achievement['type'], React.ReactNode> = {
-  certification: <BookMarked size={16} />,
-  academic: <Award size={16} />,
-  hackathon: <Rocket size={16} />,
-  milestone: <Trophy size={16} />,
-};
-
-const typeColors: Record<Achievement['type'], string> = {
-  certification: 'blue',
-  academic: 'green',
-  hackathon: 'violet',
-  milestone: 'amber',
-};
-
-function EmptyState() {
-  return (
-    <motion.div
-      className="achievements__empty"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-    >
-      <div className="achievements__empty-icon">
-        <Trophy size={32} />
-      </div>
-      <h3>Credentials Coming Soon</h3>
-      <p>
-        Certifications and achievements will be listed here as they are earned.
-        <br />
-        No placeholder credentials — only real accomplishments.
-      </p>
-      <div className="achievements__empty-cta font-mono">
-        Currently in progress → Completing certifications in AI/ML & Backend
-      </div>
-    </motion.div>
-  );
-}
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Achievements() {
-  const featured = achievements.filter(a => a.featured);
-  const rest = achievements.filter(a => !a.featured);
+  if (achievements.length === 0) return null;
 
   return (
-    <section id="achievements" className="section achievements">
+    <section id="achievements" className="section section--bordered achievements">
       <div className="container">
-        {/* Header */}
-        <motion.div
-          className="section-label"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-        >
-          05 — CREDENTIALS
-        </motion.div>
+        <div className="achievements__layout">
+          <div className="achievements__intro">
+            <motion.div
+              className="section-index"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.5, ease }}
+            >
+              <span className="section-index__num">05</span>
+              <span className="section-index__rule" />
+              <span>CREDENTIALS</span>
+            </motion.div>
 
-        <motion.h2
-          className="achievements__headline"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
-        >
-          Certifications &
-          <br />
-          <span className="gradient-text">achievements.</span>
-        </motion.h2>
-
-        {achievements.length === 0 ? (
-          <EmptyState />
-        ) : (
-          <div className="achievements__content">
-            {/* Featured */}
-            {featured.length > 0 && (
-              <div className="achievements__featured">
-                {featured.map((a, i) => (
-                  <motion.div
-                    key={a.id}
-                    className={`achievement-card achievement-card--featured achievement-card--${typeColors[a.type]}`}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: i * 0.1 }}
-                  >
-                    <div className="achievement-card__icon">
-                      {typeIcons[a.type]}
-                    </div>
-                    <div className="achievement-card__body">
-                      <div className="achievement-card__issuer font-mono">{a.issuer}</div>
-                      <h3 className="achievement-card__title">{a.title}</h3>
-                      <p className="achievement-card__desc">{a.description}</p>
-                      {a.skills && (
-                        <div className="achievement-card__skills">
-                          {a.skills.map(s => <span key={s} className="tag">{s}</span>)}
-                        </div>
-                      )}
-                    </div>
-                    <div className="achievement-card__meta">
-                      <span className="font-mono achievement-card__date">{a.date}</span>
-                      {a.credentialUrl && (
-                        <a
-                          href={a.credentialUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="achievement-card__link"
-                          aria-label="View credential"
-                        >
-                          <ExternalLink size={14} />
-                          Verify
-                        </a>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-
-            {/* Rest */}
-            {rest.length > 0 && (
-              <div className="achievements__grid">
-                {rest.map((a, i) => (
-                  <motion.div
-                    key={a.id}
-                    className={`achievement-card achievement-card--${typeColors[a.type]}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: i * 0.08 }}
-                  >
-                    <div className="achievement-card__icon">{typeIcons[a.type]}</div>
-                    <div className="achievement-card__body">
-                      <div className="achievement-card__issuer font-mono">{a.issuer}</div>
-                      <h3 className="achievement-card__title">{a.title}</h3>
-                      <p className="achievement-card__desc">{a.description}</p>
-                    </div>
-                    <div className="achievement-card__meta">
-                      <span className="font-mono achievement-card__date">{a.date}</span>
-                      {a.credentialUrl && (
-                        <a href={a.credentialUrl} target="_blank" rel="noopener noreferrer" className="achievement-card__link">
-                          <ExternalLink size={13} /> Verify
-                        </a>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
+            <motion.h2
+              className="section-title achievements__headline"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.6, ease }}
+            >
+              Courses &amp;
+              <br />
+              <span className="achievements__headline-muted">verified study.</span>
+            </motion.h2>
           </div>
-        )}
+
+          <div className="achievements__list">
+            {achievements.map((item, i) => (
+              <motion.article
+                key={item.id}
+                className="credential-row"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.5, delay: i * 0.06, ease }}
+              >
+                <div className="credential-row__top">
+                  <div className="credential-row__issuer font-mono">
+                    {item.issuer} · {item.date}
+                  </div>
+                  {item.credentialUrl && (
+                    <a
+                      href={item.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link credential-row__verify"
+                    >
+                      Verify
+                      <ArrowUpRight size={13} />
+                    </a>
+                  )}
+                </div>
+
+                <h3 className="credential-row__title">{item.title}</h3>
+                <p className="credential-row__desc">{item.description}</p>
+
+                {item.skills && item.skills.length > 0 && (
+                  <div className="credential-row__skills">
+                    {item.skills.map((skill) => (
+                      <span key={skill} className="tag">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </motion.article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

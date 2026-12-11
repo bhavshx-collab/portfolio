@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Code2, User, Briefcase, Mail, Download, ExternalLink, BookOpen, Award } from 'lucide-react';
-import { GithubIcon } from './SocialIcons';
+import { GithubIcon, LinkedinIcon } from './SocialIcons';
 import { config } from '../data/config';
 import './CommandPalette.css';
 
@@ -33,12 +33,12 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
 
   const commands: Command[] = [
     { id: 'home', label: 'Go to Home', icon: <Code2 size={16} />, action: () => scrollTo('home'), group: 'Navigate' },
-    { id: 'about', label: 'View About', description: 'Learn about Bhavesh', icon: <User size={16} />, action: () => scrollTo('about'), group: 'Navigate' },
-    { id: 'skills', label: 'View Skills', description: 'See the tech toolkit', icon: <Code2 size={16} />, action: () => scrollTo('skills'), group: 'Navigate' },
-    { id: 'projects', label: 'View Projects', description: 'Explore selected work', icon: <Briefcase size={16} />, action: () => scrollTo('projects'), group: 'Navigate' },
-    { id: 'journey', label: 'View Journey', description: 'Education & milestones', icon: <BookOpen size={16} />, action: () => scrollTo('journey'), group: 'Navigate' },
-    { id: 'achievements', label: 'View Achievements', description: 'Credentials & certifications', icon: <Award size={16} />, action: () => scrollTo('achievements'), group: 'Navigate' },
-    { id: 'contact', label: 'Contact Me', description: "Let's connect", icon: <Mail size={16} />, action: () => scrollTo('contact'), group: 'Navigate' },
+    { id: 'about', label: 'View About', description: 'REVA University & focus', icon: <User size={16} />, action: () => scrollTo('about'), group: 'Navigate' },
+    { id: 'projects', label: 'View Projects', description: 'BeyondPeer, ScholarFlow AI & more', icon: <Briefcase size={16} />, action: () => scrollTo('projects'), group: 'Navigate' },
+    { id: 'skills', label: 'View Technical Index', description: 'Languages, frameworks & tools', icon: <Code2 size={16} />, action: () => scrollTo('skills'), group: 'Navigate' },
+    { id: 'journey', label: 'View Timeline', description: 'Education & experience', icon: <BookOpen size={16} />, action: () => scrollTo('journey'), group: 'Navigate' },
+    { id: 'achievements', label: 'View Credentials', description: 'Verified courses & study', icon: <Award size={16} />, action: () => scrollTo('achievements'), group: 'Navigate' },
+    { id: 'contact', label: 'Contact Me', description: "Let's build something meaningful", icon: <Mail size={16} />, action: () => scrollTo('contact'), group: 'Navigate' },
     {
       id: 'view-resume', label: 'View Resume', icon: <ExternalLink size={16} />,
       action: () => { onClose(); window.open(config.resumeUrl, '_blank', 'noopener,noreferrer'); },
@@ -59,7 +59,12 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
     },
     {
       id: 'github', label: 'Open GitHub', icon: <GithubIcon size={16} />,
-      action: () => { onClose(); window.open(config.github, '_blank'); },
+      action: () => { onClose(); window.open(config.github, '_blank', 'noopener,noreferrer'); },
+      group: 'Actions'
+    },
+    {
+      id: 'linkedin', label: 'Open LinkedIn', icon: <LinkedinIcon size={16} />,
+      action: () => { onClose(); window.open(config.linkedin, '_blank', 'noopener,noreferrer'); },
       group: 'Actions'
     },
     {

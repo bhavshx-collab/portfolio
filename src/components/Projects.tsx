@@ -1,127 +1,166 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, GitBranch, ArrowUpRight, X, ChevronRight, Beaker, CheckCircle, Clock, Users } from 'lucide-react';
+import { ArrowUpRight, GitBranch, X, ChevronRight, Users, Sparkles } from 'lucide-react';
 import { projects, type Project, type ProjectCategory } from '../data/config';
 import './Projects.css';
 
-// ─── TiltProjectCard — wraps each card with 3D perspective tilt ────
-const isTouchDevice = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+type FilterType = 'all' | ProjectCategory;
 
-interface TiltCardProps {
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const filterOptions: { id: FilterType; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'fullstack', label: 'Full Stack' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'ai-ml', label: 'AI & ML' },
+  { id: 'web', label: 'Web' },
+];
+
+const statusLabel: Record<Project['status'], string> = {
+  complete: 'Production',
+  'in-progress': 'Active Build',
+  experimental: 'Experiment',
+};
+
+// ─── Editorial Alternating Case Study (for projects with screenshots) ───
+function CaseStudyRow({
+  project,
+  index,
+  onSelect,
+}: {
   project: Project;
   index: number;
   onSelect: (p: Project) => void;
-}
-
-function TiltProjectCard({ project, index, onSelect }: TiltCardProps) {
-  const ref    = useRef<HTMLElement>(null!);
-  const rafRef = useRef(0);
-  const status = statusConfig[project.status];
-
-  const onMove = useCallback((e: React.PointerEvent) => {
-    if (isTouchDevice) return;
-    const el = ref.current; if (!el) return;
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      const rect = el.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width  - 0.5;
-      const y = (e.clientY - rect.top)  / rect.height - 0.5;
-      el.style.transform = `perspective(900px) rotateX(${-y * 9}deg) rotateY(${x * 9}deg) translateZ(4px)`;
-      el.style.boxShadow = `0 ${10 + y * 10}px ${36 + Math.abs(y) * 14}px rgba(0,0,0,0.38), 0 0 0 1px rgba(108,140,255,0.2), inset 0 1px 0 rgba(255,255,255,0.06)`;
-    });
-  }, []);
-
-  const onLeave = useCallback(() => {
-    const el = ref.current; if (!el) return;
-    el.style.transition = 'transform 0.5s cubic-bezier(0.22,1,0.36,1), box-shadow 0.5s ease';
-    el.style.transform  = '';
-    el.style.boxShadow  = '';
-    setTimeout(() => { if (el) el.style.transition = ''; }, 510);
-  }, []);
+}) {
+  const isReversed = index % 2 === 1;
+  const isFeatured = Boolean(project.featured);
 
   return (
     <motion.article
-      ref={ref as React.RefObject<HTMLElement>}
-      key={project.id}
-      className="project-card"
-      layout
+      className={`case-study ${isReversed ? 'case-study--reversed' : ''} ${
+        isFeatured ? 'case-study--featured' : ''
+      }`}
       initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.92 }}
-      transition={{ duration: 0.4, delay: index * 0.07 }}
-      style={{ '--project-color': project.coverColor } as React.CSSProperties}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.5, ease }}
     >
-      <ProjectCover project={project} />
-
-      <div className="project-card__body">
-        <div className="project-card__meta">
-          <div className="project-card__badges">
-            <span className={`project-card__status project-card__status--${status.color}`}>
-              {status.icon}{status.label}
-            </span>
-            {project.projectType && (
-              <span className="project-card__team-badge">
-                <Users size={11} />
-                {project.projectType}
-              </span>
-            )}
+      {/* Screenshot Frame with Editorial Reveal */}
+      <motion.div
+        className="case-study__media"
+        onClick={() => onSelect(project)}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${project.title} case study`}
+        onKeyDown={(e) => e.key === 'Enter' && onSelect(project)}
+        initial={{ opacity: 0, scale: 0.985 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.45, ease }}
+      >
+        <div className="case-study__browser-bar" aria-hidden="true">
+          <div className="case-study__browser-dots">
+            <span />
+            <span />
+            <span />
           </div>
-          <span className="project-card__year font-mono">{project.year}</span>
+          <span className="case-study__browser-url font-mono">
+            {project.liveUrl ? project.liveUrl.replace('https://', '') : `${project.id}.local`}
+          </span>
+          <span className="case-study__browser-num font-mono">{project.number}</span>
         </div>
 
-        <h3 className="project-card__title">{project.title}</h3>
-        <p className="project-card__subtitle">{project.subtitle}</p>
-        {project.role && (
-          <p className="project-card__role font-mono">Role: {project.role}</p>
-        )}
-        <p className="project-card__desc">{project.description}</p>
+        <div className="case-study__img-wrap">
+          <img
+            src={project.thumbnailUrl}
+            alt={`${project.title} application interface`}
+            className="case-study__img"
+            loading={isFeatured ? 'eager' : 'lazy'}
+          />
+        </div>
+      </motion.div>
 
-        <div className="project-card__stack">
-          {project.stack.slice(0, 4).map((s) => (
-            <span key={s} className="tag">{s}</span>
-          ))}
-          {project.stack.length > 4 && (
-            <span className="tag">+{project.stack.length - 4}</span>
+      {/* Editorial Copy */}
+      <div className="case-study__content">
+        <div className="case-study__meta font-mono">
+          <span className="case-study__num">{project.number}</span>
+          {project.projectType && (
+            <span className="case-study__type">
+              {project.featured ? <Sparkles size={11} /> : <Users size={11} />}
+              {project.projectType}
+            </span>
           )}
+          <span className="case-study__year">{project.year}</span>
+          <span className="case-study__status">{statusLabel[project.status]}</span>
         </div>
-      </div>
 
-      <div className="project-card__footer">
-        <button
-          className="project-card__detail-btn"
-          onClick={() => onSelect(project)}
-          aria-label={`View ${project.title} details`}
-        >
-          View Details <ArrowUpRight size={14} />
-        </button>
+        <h3 className="case-study__title">
+          <button
+            type="button"
+            className="case-study__title-btn"
+            onClick={() => onSelect(project)}
+          >
+            {project.title}
+          </button>
+        </h3>
+        <p className="case-study__subtitle">{project.subtitle}</p>
 
-        <div className="project-card__links">
+        {project.role && (
+          <div className="case-study__role font-mono">Role · {project.role}</div>
+        )}
+
+        <p className="case-study__desc">{project.description}</p>
+
+        {project.contributions && project.contributions.length > 0 && (
+          <div className="case-study__contrib-box">
+            <div className="case-study__contrib-label font-mono">MY CONTRIBUTION</div>
+            <ul className="case-study__contrib-list">
+              {project.contributions.slice(0, 3).map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="case-study__stack">
+          {project.stack.map((tech) => (
+            <span key={tech} className="tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="case-study__actions">
+          <button
+            type="button"
+            className="btn btn-primary case-study__btn"
+            onClick={() => onSelect(project)}
+          >
+            Case Study
+            <ArrowUpRight size={14} />
+          </button>
+
           {project.githubUrl && (
             <a
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="project-card__icon-link"
-              aria-label={`${project.title} GitHub repository`}
-              title="GitHub Repository"
-              onClick={(e) => e.stopPropagation()}
+              className="editorial-link case-study__ext"
             >
-              <GitBranch size={16} />
+              <GitBranch size={14} />
+              GitHub
             </a>
           )}
+
           {project.liveUrl && (
             <a
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="project-card__icon-link"
-              aria-label={`${project.title} live demo`}
-              title="Live Demo"
-              onClick={(e) => e.stopPropagation()}
+              className="editorial-link case-study__ext"
             >
-              <ExternalLink size={16} />
+              Live Demo
+              <ArrowUpRight size={14} />
             </a>
           )}
         </div>
@@ -130,56 +169,89 @@ function TiltProjectCard({ project, index, onSelect }: TiltCardProps) {
   );
 }
 
-type FilterType = 'all' | ProjectCategory;
-
-const filterOptions: { id: FilterType; label: string }[] = [
-  { id: 'all', label: 'All Projects' },
-  { id: 'backend', label: 'Backend' },
-  { id: 'ai-ml', label: 'AI & ML' },
-  { id: 'web', label: 'Web Apps' },
-  { id: 'fullstack', label: 'Full Stack' },
-];
-
-const statusConfig = {
-  complete: { label: 'Complete', icon: <CheckCircle size={12} />, color: 'green' },
-  'in-progress': { label: 'In Progress', icon: <Clock size={12} />, color: 'blue' },
-  experimental: { label: 'Experimental', icon: <Beaker size={12} />, color: 'amber' },
-};
-
-// Abstract project cover with gradient mesh or actual screenshot thumbnail
-function ProjectCover({ project }: { project: Project }) {
+// ─── Secondary Architectural Plate (for non-screenshot projects) ───
+function ProjectPlate({
+  project,
+  onSelect,
+}: {
+  project: Project;
+  onSelect: (p: Project) => void;
+}) {
   return (
-    <div
-      className="project-card__cover"
-      style={{ '--project-color': project.coverColor, '--project-accent': project.accentColor } as React.CSSProperties}
-      aria-hidden="true"
+    <motion.article
+      className="project-plate"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.55, ease }}
     >
-      {project.thumbnailUrl ? (
-        <>
-          <img
-            src={project.thumbnailUrl}
-            alt={`${project.title} preview`}
-            className="project-card__cover-img"
-            loading="lazy"
-          />
-          <div className="project-card__cover-scrim" />
-        </>
-      ) : (
-        <>
-          <div className="project-card__cover-mesh" />
-          <div className="project-card__cover-grid" />
-        </>
-      )}
-      <div className="project-card__cover-label font-mono">
-        {project.stack.slice(0, 3).join(' · ')}
+      <div className="project-plate__header font-mono">
+        <span className="project-plate__num">{project.number}</span>
+        <span>{project.year}</span>
+        <span className="project-plate__status">{statusLabel[project.status]}</span>
       </div>
-    </div>
+
+      <h3 className="project-plate__title">
+        <button
+          type="button"
+          className="case-study__title-btn"
+          onClick={() => onSelect(project)}
+        >
+          {project.title}
+        </button>
+      </h3>
+      <p className="project-plate__subtitle">{project.subtitle}</p>
+      <p className="project-plate__desc">{project.description}</p>
+
+      <div className="project-plate__stack">
+        {project.stack.map((tech) => (
+          <span key={tech} className="tag">
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      <div className="project-plate__footer">
+        <button
+          type="button"
+          className="editorial-link"
+          onClick={() => onSelect(project)}
+        >
+          Read Case Study
+          <ArrowUpRight size={14} />
+        </button>
+
+        {project.githubUrl ? (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="editorial-link"
+          >
+            <GitBranch size={14} />
+            GitHub
+          </a>
+        ) : (
+          <span className="project-plate__private font-mono">Research Experiment</span>
+        )}
+      </div>
+    </motion.article>
   );
 }
 
-// Project detail modal
+// ─── Detailed Case Study Modal ────────────────────────────────
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
-  const status = statusConfig[project.status];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
 
   return (
     <motion.div
@@ -187,54 +259,61 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
       onClick={onClose}
     >
       <motion.div
         className="project-modal"
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.97 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 280 }}
+        exit={{ opacity: 0, y: 12, scale: 0.98 }}
+        transition={{ duration: 0.28, ease }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={`${project.title} project details`}
+        aria-label={`${project.title} case study`}
       >
-        {/* Modal header */}
-        <div className="project-modal__header" style={{ '--project-color': project.coverColor } as React.CSSProperties}>
-          <div className="project-modal__header-mesh" />
-          <div className="project-modal__header-content">
-            <div className="project-modal__header-meta">
-              <span className="font-mono" style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', letterSpacing: '0.1em' }}>
-                {project.year}
-              </span>
-              <div className={`project-modal__status project-modal__status--${status.color}`}>
-                {status.icon}
-                {status.label}
-              </div>
-              {project.projectType && (
-                <div className="project-modal__team-badge">
-                  <Users size={11} />
-                  {project.projectType}
-                </div>
-              )}
-              {project.role && (
-                <div className="project-modal__role-badge font-mono">
-                  Role: {project.role}
-                </div>
-              )}
-            </div>
-            <h2 className="project-modal__title">{project.title}</h2>
-            <p className="project-modal__subtitle">{project.subtitle}</p>
+        <div className="project-modal__header">
+          <div className="project-modal__meta font-mono">
+            <span className="project-modal__num">{project.number}</span>
+            <span>{project.year}</span>
+            <span>·</span>
+            <span>{statusLabel[project.status]}</span>
+            {project.projectType && (
+              <>
+                <span>·</span>
+                <span className="project-modal__type">{project.projectType}</span>
+              </>
+            )}
+            {project.role && (
+              <>
+                <span>·</span>
+                <span className="project-modal__role">{project.role}</span>
+              </>
+            )}
           </div>
-          <button className="project-modal__close" onClick={onClose} aria-label="Close modal">
-            <X size={20} />
+          <h2 className="project-modal__title">{project.title}</h2>
+          <p className="project-modal__subtitle">{project.subtitle}</p>
+          <button
+            type="button"
+            className="project-modal__close"
+            onClick={onClose}
+            aria-label="Close case study"
+          >
+            <X size={18} />
           </button>
         </div>
 
-        {/* Modal body */}
         <div className="project-modal__body">
-          {/* Problem statement */}
+          {project.thumbnailUrl && (
+            <div className="project-modal__preview">
+              <img
+                src={project.thumbnailUrl}
+                alt={`${project.title} application preview`}
+              />
+            </div>
+          )}
+
           {project.problem && (
             <div className="project-modal__section">
               <h3 className="project-modal__section-title font-mono">THE PROBLEM</h3>
@@ -242,22 +321,20 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </div>
           )}
 
-          {/* Description */}
           <div className="project-modal__section">
             <h3 className="project-modal__section-title font-mono">OVERVIEW</h3>
             <p className="project-modal__text">{project.longDescription}</p>
           </div>
 
-          {/* Personal Contributions (clearly distinguished from team features) */}
           {project.contributions && project.contributions.length > 0 && (
             <div className="project-modal__section project-modal__contributions">
               <h3 className="project-modal__section-title font-mono">
-                MY CONTRIBUTIONS{project.role ? ` · ${project.role.toUpperCase()}` : ''}
+                MY CONTRIBUTIONS{project.role ? ` — ${project.role.toUpperCase()}` : ''}
               </h3>
-              <ul className="project-modal__features">
-                {project.contributions.map((item, i) => (
-                  <li key={i}>
-                    <ChevronRight size={13} style={{ color: 'var(--accent-green)' }} />
+              <ul className="project-modal__list">
+                {project.contributions.map((item) => (
+                  <li key={item}>
+                    <ChevronRight size={14} className="project-modal__chevron--accent" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -265,39 +342,36 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </div>
           )}
 
-          {/* Features */}
           <div className="project-modal__section">
             <h3 className="project-modal__section-title font-mono">
-              {project.projectType ? 'KEY FEATURES (TEAM PLATFORM)' : 'KEY FEATURES'}
+              {project.projectType === 'Team Project' ? 'KEY FEATURES (TEAM PLATFORM)' : 'KEY FEATURES'}
             </h3>
-            <ul className="project-modal__features">
-              {project.features.map((f, i) => (
-                <li key={i}>
-                  <ChevronRight size={13} style={{ color: project.coverColor }} />
-                  <span>{f}</span>
+            <ul className="project-modal__list">
+              {project.features.map((feat) => (
+                <li key={feat}>
+                  <ChevronRight size={14} />
+                  <span>{feat}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Architecture */}
           {project.architecture && (
             <div className="project-modal__section">
               <h3 className="project-modal__section-title font-mono">ARCHITECTURE</h3>
-              <div className="project-modal__code-block">
+              <div className="project-modal__arch">
                 <p>{project.architecture}</p>
               </div>
             </div>
           )}
 
-          {/* Challenges */}
           {project.challenges && project.challenges.length > 0 && (
             <div className="project-modal__section">
-              <h3 className="project-modal__section-title font-mono">CHALLENGES</h3>
-              <ul className="project-modal__features">
-                {project.challenges.map((c, i) => (
-                  <li key={i}>
-                    <ChevronRight size={13} style={{ color: 'var(--accent-violet)' }} />
+              <h3 className="project-modal__section-title font-mono">ENGINEERING CHALLENGES</h3>
+              <ul className="project-modal__list">
+                {project.challenges.map((c) => (
+                  <li key={c}>
+                    <ChevronRight size={14} />
                     <span>{c}</span>
                   </li>
                 ))}
@@ -305,14 +379,13 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </div>
           )}
 
-          {/* Lessons */}
           {project.lessons && project.lessons.length > 0 && (
             <div className="project-modal__section">
               <h3 className="project-modal__section-title font-mono">LESSONS LEARNED</h3>
-              <ul className="project-modal__features">
-                {project.lessons.map((l, i) => (
-                  <li key={i}>
-                    <ChevronRight size={13} style={{ color: 'var(--accent-green)' }} />
+              <ul className="project-modal__list">
+                {project.lessons.map((l) => (
+                  <li key={l}>
+                    <ChevronRight size={14} />
                     <span>{l}</span>
                   </li>
                 ))}
@@ -320,41 +393,25 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </div>
           )}
 
-          {/* Stack */}
           <div className="project-modal__section">
             <h3 className="project-modal__section-title font-mono">TECH STACK</h3>
             <div className="project-modal__tags">
               {project.stack.map((s) => (
-                <span key={s} className="tag">{s}</span>
+                <span key={s} className="tag">
+                  {s}
+                </span>
               ))}
             </div>
           </div>
-
-          {/* Future */}
-          {project.futureImprovements && project.futureImprovements.length > 0 && (
-            <div className="project-modal__section">
-              <h3 className="project-modal__section-title font-mono">FUTURE IMPROVEMENTS</h3>
-              <ul className="project-modal__features">
-                {project.futureImprovements.map((f, i) => (
-                  <li key={i}>
-                    <ChevronRight size={13} style={{ color: 'var(--accent-blue)' }} />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
 
-        {/* Modal footer */}
         <div className="project-modal__footer">
           {project.githubUrl && (
             <a
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ghost"
-              style={{ flex: 1, justifyContent: 'center' }}
+              className="btn btn-outline"
             >
               <GitBranch size={15} />
               View on GitHub
@@ -366,10 +423,9 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary"
-              style={{ flex: 1, justifyContent: 'center' }}
             >
-              <ExternalLink size={15} />
               Live Demo
+              <ArrowUpRight size={15} />
             </a>
           )}
         </div>
@@ -378,91 +434,100 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   );
 }
 
+// ─── Main Projects Section ────────────────────────────────────
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const filtered = activeFilter === 'all'
-    ? projects
-    : projects.filter(p => p.category.includes(activeFilter));
+  const filtered =
+    activeFilter === 'all'
+      ? projects
+      : projects.filter((p) => p.category.includes(activeFilter));
+
+  const showcaseProjects = filtered.filter((p) => Boolean(p.thumbnailUrl));
+  const archivePlates = filtered.filter((p) => !p.thumbnailUrl);
 
   return (
-    <section id="projects" className="section projects">
+    <section id="projects" className="section section--bordered projects">
       <div className="container">
-        {/* Header */}
-        <motion.div
-          className="section-label"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-        >
-          03 — SELECTED WORK
-        </motion.div>
-
-        <motion.h2
-          className="projects__headline"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
-        >
-          Built with curiosity.
-          <br />
-          <span className="gradient-text">Refined through practice.</span>
-        </motion.h2>
-
-        {/* Filters */}
-        <motion.div
-          className="projects__filters"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.15 }}
-          role="tablist"
-          aria-label="Project categories"
-        >
-          {filterOptions.map(opt => (
-            <button
-              key={opt.id}
-              role="tab"
-              aria-selected={activeFilter === opt.id}
-              className={`projects__filter-btn ${activeFilter === opt.id ? 'projects__filter-btn--active' : ''}`}
-              onClick={() => setActiveFilter(opt.id)}
+        <div className="projects__header-row">
+          <div>
+            <motion.div
+              className="section-index"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, ease }}
             >
-              {opt.label}
-            </button>
-          ))}
-        </motion.div>
+              <span className="section-index__num">02</span>
+              <span className="section-index__rule" />
+              <span>SELECTED WORK</span>
+            </motion.div>
 
-        {/* Project grid */}
-        <motion.div className="projects__grid" layout>
-          <AnimatePresence mode="popLayout">
-            {filtered.length === 0 ? (
-              <motion.div
-                className="projects__empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                key="empty"
+            <motion.h2
+              className="section-title projects__headline"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.5, ease }}
+            >
+              Case studies in engineering
+              <br />
+              <span className="projects__headline-muted">&amp; product architecture.</span>
+            </motion.h2>
+          </div>
+
+          <div className="projects__filters" role="tablist" aria-label="Project categories">
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === opt.id}
+                className={`projects__filter-btn font-mono ${
+                  activeFilter === opt.id ? 'projects__filter-btn--active' : ''
+                }`}
+                onClick={() => setActiveFilter(opt.id)}
               >
-                <div className="projects__empty-icon">○</div>
-                <p>No projects in this category yet.</p>
-                <span className="font-mono">More coming soon →</span>
-              </motion.div>
-            ) : filtered.map((project, i) => (
-              <TiltProjectCard
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Alternating Featured Case Studies */}
+        {showcaseProjects.length > 0 && (
+          <div className="projects__showcase">
+            {showcaseProjects.map((project, index) => (
+              <CaseStudyRow
                 key={project.id}
                 project={project}
-                index={i}
+                index={index}
                 onSelect={setSelectedProject}
               />
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        )}
+
+        {/* Architectural Index Plates for Backend / ML Projects */}
+        {archivePlates.length > 0 && (
+          <div className="projects__archive">
+            <div className="projects__archive-label font-mono">
+              ADDITIONAL SYSTEMS &amp; EXPERIMENTS
+            </div>
+            <div className="projects__plates-grid">
+              {archivePlates.map((project) => (
+                <ProjectPlate
+                  key={project.id}
+                  project={project}
+                  onSelect={setSelectedProject}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Project detail modal */}
       <AnimatePresence>
         {selectedProject && (
           <ProjectModal

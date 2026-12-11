@@ -1,19 +1,38 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Download, ExternalLink } from 'lucide-react';
-import { GithubIcon } from './SocialIcons';
+import { Menu, X, ArrowUpRight, Download } from 'lucide-react';
+import { GithubIcon, LinkedinIcon } from './SocialIcons';
 import { config } from '../data/config';
 import './Navbar.css';
 
 const navLinks = [
-  { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Journey', href: '#journey' },
-  { label: 'Achievements', href: '#achievements' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Timeline', href: '#journey' },
   { label: 'Contact', href: '#contact' },
 ];
+
+export function BrandMonogram() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="3.25" stroke="#111111" strokeWidth="1.5" />
+      <text
+        x="14.5"
+        y="21"
+        fontFamily="Space Grotesk, sans-serif"
+        fontSize="13.5"
+        fontWeight="700"
+        fill="#111111"
+        textAnchor="middle"
+        letterSpacing="-0.5"
+      >
+        BK
+      </text>
+      <circle cx="24.5" cy="20.5" r="2" fill="#2457FF" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -23,26 +42,25 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 24);
 
-      // Active section detection
-      const sections = navLinks.map(l => l.href.slice(1));
-      const scrollPos = window.scrollY + 120;
+      const sectionIds = ['home', ...navLinks.map(l => l.href.slice(1))];
+      const scrollPos = window.scrollY + 140;
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
+      for (let i = sectionIds.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sectionIds[i]);
         if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
+          setActiveSection(sectionIds[i]);
           break;
         }
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close menu on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -53,7 +71,6 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, [menuOpen]);
 
-  // Prevent body scroll when menu open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -69,55 +86,47 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.header
-        className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="navbar__inner">
-          {/* Logo */}
+      <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+        <div className="container navbar__inner">
+          {/* Monogram + Wordmark */}
           <a
             href="#home"
             className="navbar__logo"
             onClick={(e) => { e.preventDefault(); handleNavClick('#home'); }}
             aria-label="Bhavesh Kumar — Home"
           >
-            <div className="navbar__monogram">{config.monogram}</div>
-            <span className="navbar__name">{config.firstName} {config.lastName}</span>
+            <BrandMonogram />
+            <span className="navbar__name">{config.name}</span>
           </a>
 
-          {/* Desktop Nav */}
+          {/* Simple Horizontal Text Navigation */}
           <nav className="navbar__links" aria-label="Main navigation">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className={`navbar__link ${activeSection === link.href.slice(1) ? 'navbar__link--active' : ''}`}
-                onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href.slice(1);
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`navbar__link ${isActive ? 'navbar__link--active' : ''}`}
+                  onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
-          {/* Desktop CTA */}
+          {/* Outlined Editorial Resume Button */}
           <div className="navbar__actions">
-            {config.availability && (
-              <div className="navbar__availability" title={config.availabilityText}>
-                <span className="navbar__availability-dot" />
-                <span>Available</span>
-              </div>
-            )}
             <a
               href={config.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary navbar__resume-btn"
+              className="navbar__resume-btn"
               aria-label="View Resume"
             >
-              <ExternalLink size={14} />
-              Resume
+              <span>Resume</span>
+              <ArrowUpRight size={14} />
             </a>
           </div>
 
@@ -128,12 +137,12 @@ export default function Navbar() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
-      </motion.header>
+      </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Editorial Drawer */}
       <AnimatePresence>
         {menuOpen && (
           <>
@@ -142,6 +151,7 @@ export default function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setMenuOpen(false)}
             />
             <motion.div
@@ -150,53 +160,66 @@ export default function Navbar() {
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              role="dialog"
+              aria-label="Mobile navigation"
             >
               <div className="navbar__drawer-header">
-                <div className="navbar__monogram">{config.monogram}</div>
+                <div className="navbar__logo">
+                  <BrandMonogram />
+                  <span className="navbar__name navbar__name--mobile">{config.name}</span>
+                </div>
                 <button
                   className="navbar__menu-toggle"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 
-              <nav className="navbar__drawer-nav" aria-label="Mobile navigation">
+              <nav className="navbar__drawer-nav" aria-label="Mobile sections">
                 {navLinks.map((link, i) => (
-                  <motion.a
+                  <a
                     key={link.href}
                     href={link.href}
                     className={`navbar__drawer-link ${activeSection === link.href.slice(1) ? 'navbar__drawer-link--active' : ''}`}
                     onClick={(e) => { e.preventDefault(); handleNavClick(link.href); }}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 + 0.1 }}
                   >
                     <span className="navbar__drawer-link-num font-mono">0{i + 1}</span>
-                    {link.label}
-                  </motion.a>
+                    <span>{link.label}</span>
+                  </a>
                 ))}
               </nav>
 
               <div className="navbar__drawer-footer">
-                <a
-                  href={config.resumeUrl}
-                  download={config.resumeFileName}
-                  className="btn btn-primary"
-                  style={{ width: '100%', justifyContent: 'center' }}
-                  aria-label="Download Resume"
-                >
-                  <Download size={14} />
-                  Download Resume
-                </a>
-                <div className="navbar__drawer-socials">
-                  <a href={config.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                    <GithubIcon size={16} /> GitHub
+                <div className="navbar__drawer-resume-row">
+                  <a
+                    href={config.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline"
+                    style={{ flex: 1 }}
+                  >
+                    View Resume
+                    <ArrowUpRight size={14} />
                   </a>
-                  <a href={config.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                    <ExternalLink size={16} /> LinkedIn
+                  <a
+                    href={config.resumeUrl}
+                    download={config.resumeFileName}
+                    className="btn btn-primary"
+                    style={{ flex: 1 }}
+                  >
+                    <Download size={14} />
+                    Download PDF
+                  </a>
+                </div>
+                <div className="navbar__drawer-socials">
+                  <a href={config.github} target="_blank" rel="noopener noreferrer" className="editorial-link">
+                    <GithubIcon size={15} /> GitHub
+                  </a>
+                  <a href={config.linkedin} target="_blank" rel="noopener noreferrer" className="editorial-link">
+                    <LinkedinIcon size={15} /> LinkedIn
                   </a>
                 </div>
               </div>

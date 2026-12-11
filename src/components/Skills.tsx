@@ -1,154 +1,68 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { skillCategories, type SkillLevel } from '../data/config';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { skillCategories } from '../data/config';
 import './Skills.css';
 
-const levelConfig: Record<SkillLevel, { label: string; color: string; bg: string }> = {
-  experienced: { label: 'Experienced', color: '#7EE0B8', bg: 'rgba(126,224,184,0.1)' },
-  learning: { label: 'Learning', color: '#6C8CFF', bg: 'rgba(108,140,255,0.1)' },
-  familiar: { label: 'Familiar', color: '#A78BFA', bg: 'rgba(167,139,250,0.1)' },
-};
-
-// Skill icons (text-based, using mono font)
-const skillIcons: Record<string, string> = {
-  Python: 'PY', C: 'C', JavaScript: 'JS', TypeScript: 'TS', SQL: 'DB',
-  Flask: 'FL', 'REST APIs': 'API', SQLAlchemy: 'ORM', 'Authentication & Auth': 'AUTH', 'CRUD Systems': 'CRD',
-  HTML: '<>', CSS: '{}', React: '⚛', 'Responsive Design': 'RWD',
-  NumPy: 'NP', Pandas: 'PD', 'scikit-learn': 'SK', 'ML Fundamentals': 'ML', 'Generative AI': 'AI',
-  Git: 'GIT', GitHub: 'GH', 'VS Code': 'VSC', SQLite: 'SQ', MySQL: 'MY', Vercel: 'VCL',
-};
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Skills() {
-  const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
-
-  const allCategories = [{ id: 'all', label: 'All' }, ...skillCategories];
-
-  const visibleSkills = activeCategory === 'all'
-    ? skillCategories.flatMap(cat => cat.skills.map(s => ({ ...s, category: cat.label })))
-    : skillCategories
-        .filter(cat => cat.id === activeCategory)
-        .flatMap(cat => cat.skills.map(s => ({ ...s, category: cat.label })));
-
   return (
-    <section id="skills" className="section skills">
-      <div className="skills__bg-accent" aria-hidden="true" />
+    <section id="skills" className="section section--bordered skills">
       <div className="container">
-        {/* Header */}
-        <motion.div
-          className="section-label"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-        >
-          02 — THE TOOLKIT
-        </motion.div>
+        <div className="skills__header">
+          <motion.div
+            className="section-index"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, ease }}
+          >
+            <span className="section-index__num">03</span>
+            <span className="section-index__rule" />
+            <span>TECHNICAL INDEX</span>
+          </motion.div>
 
-        <motion.h2
-          className="skills__headline"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
-        >
-          Tools I use.
-          <br />
-          <span className="gradient-text">Systems I build.</span>
-        </motion.h2>
+          <motion.h2
+            className="section-title skills__headline"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, ease }}
+          >
+            Tools, stacks &amp; systems
+            <br />
+            <span className="skills__headline-muted">I build with.</span>
+          </motion.h2>
+        </div>
 
-        {/* Level legend */}
-        <motion.div
-          className="skills__legend"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.15 }}
-        >
-          {(Object.entries(levelConfig) as [SkillLevel, typeof levelConfig[SkillLevel]][]).map(([key, val]) => (
-            <div key={key} className="skills__legend-item">
-              <span className="skills__legend-dot" style={{ background: val.color }} />
-              <span className="font-mono">{val.label}</span>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Category filter tabs */}
-        <motion.div
-          className="skills__filters"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          role="tablist"
-          aria-label="Skill categories"
-        >
-          {allCategories.map((cat) => (
-            <button
-              key={cat.id}
-              role="tab"
-              aria-selected={activeCategory === cat.id}
-              className={`skills__filter-btn ${activeCategory === cat.id ? 'skills__filter-btn--active' : ''}`}
-              onClick={() => setActiveCategory(cat.id)}
+        <div className="skills__index">
+          {skillCategories.map((category, idx) => (
+            <motion.div
+              key={category.id}
+              className="skills__row"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.5, delay: idx * 0.05, ease }}
             >
-              {cat.label}
-            </button>
-          ))}
-        </motion.div>
+              <div className="skills__cat">
+                <span className="skills__cat-num font-mono">{category.index}</span>
+                <h3 className="skills__cat-title">{category.label}</h3>
+              </div>
 
-        {/* Skills grid */}
-        <motion.div
-          className="skills__grid"
-          layout
-        >
-          <AnimatePresence mode="popLayout">
-            {visibleSkills.map((skill, i) => {
-              const level = levelConfig[skill.level];
-              const icon = skillIcons[skill.name] || skill.name.slice(0, 2).toUpperCase();
-              const isHovered = hoveredSkill === skill.name;
-
-              return (
-                <motion.div
-                  key={skill.name}
-                  className="skill-card"
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  transition={{ duration: 0.3, delay: i * 0.035 }}
-                  onHoverStart={() => setHoveredSkill(skill.name)}
-                  onHoverEnd={() => setHoveredSkill(null)}
-                  style={{
-                    '--skill-accent': level.color,
-                  } as React.CSSProperties}
-                >
-                  <div className="skill-card__icon font-mono">{icon}</div>
-                  <div className="skill-card__name">{skill.name}</div>
-                  <div
-                    className="skill-card__level"
-                    style={{ color: level.color, background: level.bg }}
-                  >
-                    {level.label}
+              <div className="skills__items">
+                {category.skills.map((skill) => (
+                  <div key={skill.name} className="skill-pill">
+                    <span className="skill-pill__code font-mono" aria-hidden="true">
+                      {skill.code}
+                    </span>
+                    <span className="skill-pill__name">{skill.name}</span>
                   </div>
-                  {activeCategory === 'all' && (
-                    <div className="skill-card__category font-mono">{skill.category}</div>
-                  )}
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Footer note */}
-        <motion.p
-          className="skills__note font-mono"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
-        >
-          * Levels reflect honest self-assessment. Always learning, always building.
-        </motion.p>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

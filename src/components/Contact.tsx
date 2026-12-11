@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Mail, Copy, Check, Loader2 } from 'lucide-react';
+import { Send, Copy, Check, Loader2, ArrowUpRight, Download } from 'lucide-react';
 import { LinkedinIcon, GithubIcon } from './SocialIcons';
 import emailjs from '@emailjs/browser';
 import { config } from '../data/config';
@@ -21,6 +21,8 @@ interface FormErrors {
   subject?: string;
   message?: string;
 }
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 function validateForm(data: FormData): FormErrors {
   const errors: FormErrors = {};
@@ -65,19 +67,23 @@ export default function Contact() {
 
     setStatus('loading');
 
-    // Check if EmailJS is configured
     const { serviceId, templateId, publicKey } = config.emailjs;
     const isEmailJSConfigured = serviceId && templateId && publicKey;
 
     if (isEmailJSConfigured) {
       try {
-        await emailjs.send(serviceId, templateId, {
-          from_name: formData.name,
-          from_email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-          to_email: config.email,
-        }, publicKey);
+        await emailjs.send(
+          serviceId,
+          templateId,
+          {
+            from_name: formData.name,
+            from_email: formData.email,
+            subject: formData.subject,
+            message: formData.message,
+            to_email: config.email,
+          },
+          publicKey
+        );
         setStatus('success');
         setFormData({ name: '', email: '', subject: '', message: '' });
         setTouched({});
@@ -85,8 +91,9 @@ export default function Contact() {
         setStatus('error');
       }
     } else {
-      // Fallback: open mailto link
-      const mailto = `mailto:${config.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`From: ${formData.name} <${formData.email}>\n\n${formData.message}`)}`;
+      const mailto = `mailto:${config.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
+        `From: ${formData.name} <${formData.email}>\n\n${formData.message}`
+      )}`;
       window.open(mailto);
       setStatus('success');
       setFormData({ name: '', email: '', subject: '', message: '' });
@@ -98,144 +105,164 @@ export default function Contact() {
     try {
       await navigator.clipboard.writeText(config.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
-      // fallback
+      // Fallback for restricted clipboard contexts
+      const input = document.createElement('input');
+      input.value = config.email;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
     }
   };
 
-  const socialLinks = [
-    { icon: <Mail size={18} />, label: 'Email', href: `mailto:${config.email}`, text: config.emailDisplay },
-    { icon: <LinkedinIcon size={18} />, label: 'LinkedIn', href: config.linkedin, text: 'linkedin.com/in/bhaveshkumar' },
-    { icon: <GithubIcon size={18} />, label: 'GitHub', href: config.github, text: 'github.com/bhaveshkumar' },
-  ];
-
   return (
-    <section id="contact" className="section contact">
-      <div className="contact__bg" aria-hidden="true" />
+    <section id="contact" className="section section--bordered contact">
       <div className="container">
-        {/* Header */}
         <motion.div
-          className="section-label"
-          initial={{ opacity: 0, y: 20 }}
+          className="section-index"
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.5, ease }}
         >
-          05 — LET'S CONNECT
+          <span className="section-index__num">06</span>
+          <span className="section-index__rule" />
+          <span>CONTACT</span>
         </motion.div>
 
         <motion.h2
           className="contact__headline"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+          transition={{ duration: 0.65, ease }}
         >
-          Have an idea?
-          <br />
-          <span className="gradient-text">Let's build something meaningful.</span>
+          Let's build something <span className="accent-text">meaningful.</span>
         </motion.h2>
 
-        <motion.p
-          className="contact__subtext"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.15 }}
-        >
-          I'm interested in learning from ambitious teams, contributing to meaningful projects,
-          and connecting with people who enjoy building great technology.
-        </motion.p>
-
         <div className="contact__grid">
-          {/* Left: Social & info */}
+          {/* Left: Verified Contact Directory */}
           <motion.div
             className="contact__info"
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, ease }}
           >
-            <div className="contact__social-links">
-              {socialLinks.map((link, i) => (
-                <motion.div
-                  key={link.label}
-                  className="contact__social-item"
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 + 0.2 }}
-                >
-                  <a
-                    href={link.href}
-                    target={link.href.startsWith('mailto') ? undefined : '_blank'}
-                    rel="noopener noreferrer"
-                    className="contact__social-link"
-                    aria-label={link.label}
-                  >
-                    <div className="contact__social-icon">{link.icon}</div>
-                    <div className="contact__social-text">
-                      <span className="contact__social-label font-mono">{link.label}</span>
-                      <span className="contact__social-value">{link.text}</span>
-                    </div>
+            <p className="contact__subtext">
+              Open to thoughtful engineering collaborations, startup conversations, and internship
+              opportunities. Reach out directly or send a message using the form.
+            </p>
+
+            <div className="contact__directory">
+              <div className="contact__row">
+                <span className="contact__row-label font-mono">NAME</span>
+                <span className="contact__row-value">{config.name}</span>
+              </div>
+
+              <div className="contact__row">
+                <span className="contact__row-label font-mono">EMAIL</span>
+                <div className="contact__email-group">
+                  <a href={`mailto:${config.email}`} className="editorial-link contact__email-link">
+                    {config.emailDisplay}
                   </a>
-                  {link.label === 'Email' && (
-                    <button
-                      className="contact__copy-btn"
-                      onClick={copyEmail}
-                      aria-label="Copy email to clipboard"
-                      title="Copy email"
-                    >
-                      {copied ? <Check size={14} /> : <Copy size={14} />}
-                    </button>
-                  )}
-                </motion.div>
-              ))}
+                  <button
+                    type="button"
+                    className="contact__copy-btn font-mono"
+                    onClick={copyEmail}
+                    aria-label="Copy email address"
+                  >
+                    {copied ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="contact__row">
+                <span className="contact__row-label font-mono">GITHUB</span>
+                <a
+                  href={config.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link contact__social-link"
+                >
+                  <GithubIcon size={14} />
+                  <span>github.com/bhavshx-collab</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              </div>
+
+              <div className="contact__row">
+                <span className="contact__row-label font-mono">LINKEDIN</span>
+                <a
+                  href={config.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link contact__social-link"
+                >
+                  <LinkedinIcon size={14} />
+                  <span>linkedin.com/in/bhavesh-kumar-52b46a301</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              </div>
             </div>
 
-            <div className="contact__info-card">
-              <div className="contact__info-card-title font-mono">RESPONSE TIME</div>
-              <p>I typically respond within 24–48 hours. For urgent matters, email is the fastest way to reach me.</p>
+            {/* Resume Direct Actions */}
+            <div className="contact__resume-actions">
+              <a
+                href={config.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline"
+              >
+                View Resume
+                <ArrowUpRight size={14} />
+              </a>
+              <a
+                href={config.resumeUrl}
+                download={config.resumeFileName}
+                className="btn btn-primary"
+              >
+                <Download size={14} />
+                Download Resume
+              </a>
             </div>
           </motion.div>
 
-          {/* Right: Contact form */}
+          {/* Right: Editorial Contact Form */}
           <motion.div
             className="contact__form-wrapper"
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.08, ease }}
           >
             {status === 'success' ? (
-              <motion.div
-                className="contact__success"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-              >
+              <div className="contact__success">
                 <div className="contact__success-icon">
-                  <Check size={28} />
+                  <Check size={22} />
                 </div>
-                <h3>Message sent!</h3>
-                <p>Thanks for reaching out. I'll get back to you soon.</p>
+                <h3>Message ready</h3>
+                <p>Thank you for reaching out. I typically respond within 24–48 hours.</p>
                 <button
-                  className="btn btn-ghost"
+                  type="button"
+                  className="btn btn-outline"
                   onClick={() => setStatus('idle')}
                 >
                   Send another message
                 </button>
-              </motion.div>
+              </div>
             ) : (
-              <form
-                ref={formRef}
-                className="contact__form"
-                onSubmit={handleSubmit}
-                noValidate
-              >
+              <form ref={formRef} className="contact__form" onSubmit={handleSubmit} noValidate>
                 <div className="contact__form-row">
                   <div className="contact__field">
-                    <label className="contact__label" htmlFor="contact-name">Name *</label>
+                    <label className="contact__label font-mono" htmlFor="contact-name">
+                      NAME *
+                    </label>
                     <input
                       id="contact-name"
                       name="name"
@@ -249,18 +276,22 @@ export default function Contact() {
                       aria-invalid={!!(errors.name && touched.name)}
                     />
                     {errors.name && touched.name && (
-                      <span id="name-error" className="contact__error" role="alert">{errors.name}</span>
+                      <span id="name-error" className="contact__error font-mono" role="alert">
+                        {errors.name}
+                      </span>
                     )}
                   </div>
 
                   <div className="contact__field">
-                    <label className="contact__label" htmlFor="contact-email">Email *</label>
+                    <label className="contact__label font-mono" htmlFor="contact-email">
+                      EMAIL *
+                    </label>
                     <input
                       id="contact-email"
                       name="email"
                       type="email"
                       className={`contact__input ${errors.email && touched.email ? 'contact__input--error' : ''}`}
-                      placeholder="your@email.com"
+                      placeholder="you@domain.com"
                       value={formData.email}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -268,19 +299,23 @@ export default function Contact() {
                       aria-invalid={!!(errors.email && touched.email)}
                     />
                     {errors.email && touched.email && (
-                      <span id="email-error" className="contact__error" role="alert">{errors.email}</span>
+                      <span id="email-error" className="contact__error font-mono" role="alert">
+                        {errors.email}
+                      </span>
                     )}
                   </div>
                 </div>
 
                 <div className="contact__field">
-                  <label className="contact__label" htmlFor="contact-subject">Subject *</label>
+                  <label className="contact__label font-mono" htmlFor="contact-subject">
+                    SUBJECT *
+                  </label>
                   <input
                     id="contact-subject"
                     name="subject"
                     type="text"
                     className={`contact__input ${errors.subject && touched.subject ? 'contact__input--error' : ''}`}
-                    placeholder="What's this about?"
+                    placeholder="Project, role, or conversation topic"
                     value={formData.subject}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -288,18 +323,24 @@ export default function Contact() {
                     aria-invalid={!!(errors.subject && touched.subject)}
                   />
                   {errors.subject && touched.subject && (
-                    <span id="subject-error" className="contact__error" role="alert">{errors.subject}</span>
+                    <span id="subject-error" className="contact__error font-mono" role="alert">
+                      {errors.subject}
+                    </span>
                   )}
                 </div>
 
                 <div className="contact__field">
-                  <label className="contact__label" htmlFor="contact-message">Message *</label>
+                  <label className="contact__label font-mono" htmlFor="contact-message">
+                    MESSAGE *
+                  </label>
                   <textarea
                     id="contact-message"
                     name="message"
                     rows={5}
-                    className={`contact__input contact__textarea ${errors.message && touched.message ? 'contact__input--error' : ''}`}
-                    placeholder="Tell me about your project, idea, or just say hi..."
+                    className={`contact__input contact__textarea ${
+                      errors.message && touched.message ? 'contact__input--error' : ''
+                    }`}
+                    placeholder="Tell me about what you're building or looking to collaborate on..."
                     value={formData.message}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -307,36 +348,36 @@ export default function Contact() {
                     aria-invalid={!!(errors.message && touched.message)}
                   />
                   {errors.message && touched.message && (
-                    <span id="message-error" className="contact__error" role="alert">{errors.message}</span>
+                    <span id="message-error" className="contact__error font-mono" role="alert">
+                      {errors.message}
+                    </span>
                   )}
                 </div>
 
                 {status === 'error' && (
                   <div className="contact__form-error" role="alert">
-                    Something went wrong. Please try emailing me directly at{' '}
-                    <a href={`mailto:${config.email}`}>{config.email}</a>
+                    Something went wrong. Please email me directly at{' '}
+                    <a href={`mailto:${config.email}`}>{config.email}</a>.
                   </div>
                 )}
 
-                <motion.button
+                <button
                   type="submit"
                   className="btn btn-primary contact__submit"
                   disabled={status === 'loading'}
-                  whileHover={{ scale: status === 'loading' ? 1 : 1.02 }}
-                  whileTap={{ scale: status === 'loading' ? 1 : 0.97 }}
                 >
                   {status === 'loading' ? (
                     <>
-                      <Loader2 size={16} className="contact__spinner" />
+                      <Loader2 size={15} className="contact__spinner" />
                       Sending...
                     </>
                   ) : (
                     <>
-                      <Send size={15} />
                       Send Message
+                      <Send size={14} />
                     </>
                   )}
-                </motion.button>
+                </button>
               </form>
             )}
           </motion.div>
